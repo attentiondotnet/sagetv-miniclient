@@ -1,0 +1,32 @@
+gradlew
+  s_33baefffc3d1e5::t_6f65a0afca50ff 1-19,22-64,67-83,85-89,92,94,96,98,103,109-114,117,124,126,135-138,142,146-161,164-177,180-189,191-199,204-251
+core/build.gradle
+  s_33baefffc3d1e5::t_69e9c97dd0e5a6 1,3-6
+  s_33baefffc3d1e5::t_6cc8051378d965 14,18,24,32
+settings.gradle
+  s_33baefffc3d1e5::t_a7f94aa9c3ce4b 1
+core/src/test/java/sagex/miniclient/net/BufferedPullDataSourceTest.java
+  s_33baefffc3d1e5::t_665166ce9db657 9-10
+gradle/wrapper/gradle-wrapper.properties
+  s_33baefffc3d1e5::t_6f65a0afca50ff 3-5
+gradlew.bat
+  s_33baefffc3d1e5::t_6f65a0afca50ff 1-19,30-31,35-40,46,48-52,60,62-66,73-74,77,81,86-89
+gradle.properties
+  s_33baefffc3d1e5::t_96b828b00f145b 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "74cc1f4a036a7319b80584ddb7c0c6e6fab2fcae",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
