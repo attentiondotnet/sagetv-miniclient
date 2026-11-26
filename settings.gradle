@@ -1,1 +1,1 @@
-include 'core', ':android-shared', ':android-tv'
+include ':core', ':android-shared', ':android-tv'
