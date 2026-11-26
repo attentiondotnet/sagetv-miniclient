@@ -1,0 +1,86 @@
+android-shared/src/main/java/sagex/miniclient/android/util/Logger.java
+  s_33baefffc3d1e5::t_4756706b12ef4e 12-67,100,106,113-114,121,128-129,136,143-144,151,158-159,166,173-174,181-182,188-189
+  s_33baefffc3d1e5::t_1c51dfce7b41e3 11
+android-tv/src/main/java/sagex/miniclient/android/phone/ServersAdapter.java
+  s_33baefffc3d1e5::t_c701d63a6081d7 195,197
+  s_33baefffc3d1e5::t_955e9ce6af54b4 80-82
+android-shared/build.gradle
+  s_33baefffc3d1e5::t_ae282adeb04315 47-49
+  s_33baefffc3d1e5::t_d3e2a390310ecb 97-98
+  s_33baefffc3d1e5::t_c4b4987c1ad723 5-7,10-11,19-20,31
+android-tv/src/main/java/sagex/miniclient/android/tv/ServerItemPresenter.java
+  s_33baefffc3d1e5::t_f91f4b2c82dfa9 86,88
+android-shared/src/main/java/sagex/miniclient/android/MiniclientApplication.java
+  s_33baefffc3d1e5::t_7025c1080e54c5 62-73
+android-tv/build.gradle
+  s_33baefffc3d1e5::t_d6b6af43894d4a 163-164
+  s_33baefffc3d1e5::t_a4d490084ac3da 178-179
+  s_33baefffc3d1e5::t_3df397f64c31bf 161-162
+  s_33baefffc3d1e5::t_a009972248d2f7 3-16,67
+  s_33baefffc3d1e5::t_3430016b8c0572 28,32,35-66
+  s_33baefffc3d1e5::t_9b14d3b46ac3cd 69-72,75-76,79-82,92-94
+  s_33baefffc3d1e5::t_f0717478aeb73d 99-104,106,108-111,114-117,119-122,133-136
+gradlew.bat
+  s_33baefffc3d1e5::t_6f65a0afca50ff 1-19,30-31,35-40,46,48-52,60,62-66,73-74,77,81,86-89
+tasks/todo.md
+  s_33baefffc3d1e5::t_512287e1b38b1a 99-100
+  s_33baefffc3d1e5::t_115a3bcb48c3ba 43-95
+  s_33baefffc3d1e5::t_8522787432eeed 126-131,135-152
+  s_33baefffc3d1e5::t_4c0ab98a0b9b65 1-42,96-98,101-103,105,156-187
+  s_33baefffc3d1e5::t_935a9d0d00c294 104,106-125,132-134,153-155
+exoplayer/buildmedia3ffmpeg.sh
+  s_33baefffc3d1e5::t_f85e692540aef9 275-279,281-287,289-290,293-294,301-304
+  s_33baefffc3d1e5::t_ddf55e825ea6a5 241-248,250-254,258,261-271,273,280,288,291-292,295-300,305
+  s_33baefffc3d1e5::t_f198410ed43564 1-191,221-240,249,255-257,259-260,272,274,306-320
+  s_33baefffc3d1e5::t_c99139bd86c464 192-220
+build.gradle
+  s_33baefffc3d1e5::t_870370d00716eb 37-47
+  s_33baefffc3d1e5::t_7f7786bdaab53f 63-72
+  s_33baefffc3d1e5::t_5c44d6f43a1525 12-13,16,62
+  s_33baefffc3d1e5::t_354c6a486cf8ce 48-50
+gradlew
+  s_33baefffc3d1e5::t_6f65a0afca50ff 1-19,22-64,67-83,85-89,92,94,96,98,103,109-114,117,124,126,135-138,142,146-161,164-177,180-189,191-199,204-251
+tasks/phase1-baseline.md
+  s_33baefffc3d1e5::t_0319fe3d062733 1-89,128-130,132-140
+  s_33baefffc3d1e5::t_9a2436de6bbeb3 111-127
+  s_33baefffc3d1e5::t_351438319896b7 90-110,131
+  s_33baefffc3d1e5::t_16ae452930c09e 141-147
+core/src/test/java/sagex/miniclient/net/BufferedPullDataSourceTest.java
+  s_33baefffc3d1e5::t_665166ce9db657 9-10
+gradle.properties
+  s_33baefffc3d1e5::t_96b828b00f145b 2
+core/build.gradle
+  s_33baefffc3d1e5::t_69e9c97dd0e5a6 1,3-6
+  s_33baefffc3d1e5::t_6cc8051378d965 14,18,24,32
+android-shared/src/main/AndroidManifest.xml
+  s_33baefffc3d1e5::t_3a89ce546478b3 23-30
+  s_33baefffc3d1e5::t_d668665e998d5c 3
+android-tv/src/main/java/sagex/miniclient/android/tv/MainFragment.java
+  s_33baefffc3d1e5::t_8ca01adc9fe381 39-40
+  s_33baefffc3d1e5::t_960a88443b19d4 224,226-227,230-234
+  s_33baefffc3d1e5::t_cbebb6be6ae5df 185,235
+settings.gradle
+  s_33baefffc3d1e5::t_a7f94aa9c3ce4b 1
+android-shared/src/main/java/sagex/miniclient/android/AutoConnectDialog.java
+  s_33baefffc3d1e5::t_665c8b54c067fe 41-44
+android-tv/src/main/AndroidManifest.xml
+  s_33baefffc3d1e5::t_515106d84b7455 3
+gradle/wrapper/gradle-wrapper.properties
+  s_33baefffc3d1e5::t_6f65a0afca50ff 3-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "527b774248de53f63bc1c23784faec85861696c8",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
