@@ -1,0 +1,33 @@
+exoplayer/buildmedia3ffmpeg.sh
+  s_33baefffc3d1e5::t_f85e692540aef9 275-279,281-287,289-290,293-294,301-304
+  s_33baefffc3d1e5::t_c99139bd86c464 192-220
+  s_33baefffc3d1e5::t_ddf55e825ea6a5 241-248,250-254,258,261-271,273,280,288,291-292,295-300,305
+  s_33baefffc3d1e5::t_f198410ed43564 1-191,221-240,249,255-257,259-260,272,274,306-320
+tasks/todo.md
+  s_33baefffc3d1e5::t_4c0ab98a0b9b65 1-42,96-98,101-103,105,156-187
+  s_33baefffc3d1e5::t_512287e1b38b1a 99-100
+  s_33baefffc3d1e5::t_115a3bcb48c3ba 43-95
+  s_33baefffc3d1e5::t_935a9d0d00c294 104,106-125,132-134,153-155
+  s_33baefffc3d1e5::t_8522787432eeed 126-131,135-152
+tasks/phase1-baseline.md
+  s_33baefffc3d1e5::t_16ae452930c09e 141-147
+  s_33baefffc3d1e5::t_351438319896b7 90-110,131
+  s_33baefffc3d1e5::t_9a2436de6bbeb3 111-127
+  s_33baefffc3d1e5::t_0319fe3d062733 1-89,128-130,132-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f89c365828bbccf5f68324ef9100b29abc7e713",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
