@@ -59,8 +59,18 @@ public class MiniclientApplication extends Application
         MiniclientApplication.INSTANCE = this;
         AndroidMiniClientOptions options = new AndroidMiniClientOptions(this);
 
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(options.getPrefs().getFirebaseCrashlyticsEnabled());
-        FirebaseCrashlytics.getInstance().setUserId(options.getPrefs().getFirebaseCrashlyticsUser());
+        // Optional: without google-services.json there is no default FirebaseApp and
+        // getInstance() throws. Catch Throwable so a missing class degrades the same way.
+        try
+        {
+            FirebaseCrashlytics crashlytics = FirebaseCrashlytics.getInstance();
+            crashlytics.setCrashlyticsCollectionEnabled(options.getPrefs().getFirebaseCrashlyticsEnabled());
+            crashlytics.setUserId(options.getPrefs().getFirebaseCrashlyticsUser());
+        }
+        catch (Throwable t)
+        {
+            android.util.Log.i("MiniClient", "Crashlytics unavailable; crash reporting disabled: " + t);
+        }
 
         PackageManager manager = this.getPackageManager();
 

@@ -83,9 +83,9 @@ public class ServerItemPresenter extends Presenter
                 serverLastConnected.setText("");
             }
             if (si.isLocatorOnly()) {
-                icon.setImageResource(R.drawable.ic_add_to_queue_white_60dp);
+                icon.setImageResource(sagex.miniclient.android.R.drawable.ic_add_to_queue_white_60dp);
             } else {
-                icon.setImageResource(R.drawable.ic_tv_white_60dp);
+                icon.setImageResource(sagex.miniclient.android.R.drawable.ic_tv_white_60dp);
             }
         }
     }

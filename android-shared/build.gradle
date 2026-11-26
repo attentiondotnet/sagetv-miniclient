@@ -2,56 +2,35 @@ apply plugin: 'com.android.library'
 
 
 android {
-    buildToolsVersion androidBuildToolsVersion
-    compileSdkVersion androidCompileSdkVersion
+    // Must stay exactly this value: ~20 files `import sagex.miniclient.android.R`
+    namespace 'sagex.miniclient.android'
+    compileSdk androidCompileSdkVersion
 
-    android {
-        compileOptions {
-            sourceCompatibility 1.8
-            targetCompatibility 1.8
-        }
-        ndkVersion = "21.0.6113669"
-    }
     compileOptions {
-        //sourceCompatibility defJavaVesionConst
-        //targetCompatibility defJavaVesionConst
-        sourceCompatibility 1.8
-        targetCompatibility 1.8
-
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
 
     sourceSets {
         main {
-            //manifest.srcFile 'AndroidManifest.xml'
-            //java.srcDirs = ['src']
-            //aidl.srcDirs = ['src']
-            //renderscript.srcDirs = ['src']
-            //res.srcDirs = ['res']
-            //assets.srcDirs = ['assets']
             jniLibs.srcDirs = ['libs']
         }
-
-        //instrumentTest.setRoot('tests')
     }
-    lintOptions {
+
+    lint {
         abortOnError false
     }
 
     defaultConfig {
         minSdkVersion androidMinSdkVersion
-        targetSdkVersion androidTargetSdkVersion
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android.txt')
         }
     }
-    buildToolsVersion "${androidBuildToolsVersion}"
-
-
 }
 
 configurations {
@@ -65,8 +44,9 @@ dependencies {
     implementation "androidx.preference:preference:1.1.1"
     implementation "androidx.legacy:legacy-support-v4:1.0.0"
     implementation "androidx.cardview:cardview:1.0.0"
-
-    implementation group: 'com.google.guava', name: 'guava', version: '28.1-android'
+    // Was arriving only transitively via circularprogressview; AutoConnectDialog references
+    // appcompat styles directly, so declare it rather than rely on that accident.
+    implementation "androidx.appcompat:appcompat:1.1.0"
 
     // gdx
     api("com.badlogicgames.gdx:gdx:$gdxVersion") {
@@ -94,7 +74,6 @@ dependencies {
     api "com.google.android.exoplayer:exoplayer-transformer:${exoVersion}@aar"
     api "com.google.android.exoplayer:exoplayer-smoothstreaming:${exoVersion}@aar"
     api "com.google.android.exoplayer:exoplayer-hls:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-testutils:${exoVersion}@aar"
     //api "com.google.android.exoplayer:extension-mediasession:${exoVersion}@aar"
     api 'com.google.guava:guava:31.0-jre' //This appears to be required for Exoplayer
 
@@ -115,8 +94,8 @@ dependencies {
     //implementation files("../libs/ijkplayer-x86-${ijkVersionDev}.aar")
     api(name: "ijkplayer-x86-${ijkVersionDev}", ext: "aar")
     //implementation 'tv.danmaku.ijk.media:ijkplayer-x86_64:0.8.8'
-    //implementation files("../libs/ijkplayer-exo-${ijkVersionDev}.aar")
-    api(name: "ijkplayer-exo-${ijkVersionDev}", ext: "aar")
+    // NOTE: ijkplayer-exo deliberately NOT declared. No source file imports it, and its
+    // manifest/res inject a colliding `app_name` string resource.
 
     // required, enough for most devices.
     //implementation 'tv.danmaku.ijk.media:ijkplayer-java:0.8.8'

@@ -77,7 +77,9 @@ public class ServersAdapter extends RecyclerView.Adapter<ServersAdapter.ViewHold
             v.setLongClickable(true);
             v.setOnClickListener(this);
             v.setOnLongClickListener(this);
-            v.setBackgroundResource(R.drawable.iconbutton_background);
+            // Fully qualified: this drawable lives in android-shared, and AGP 8's
+            // nonTransitiveRClass no longer merges it into android-tv's R.
+            v.setBackgroundResource(sagex.miniclient.android.R.drawable.iconbutton_background);
         }
 
         @Override
@@ -190,9 +192,9 @@ public class ServersAdapter extends RecyclerView.Adapter<ServersAdapter.ViewHold
             holder.serverLastConnected.setText("");
         }
         if (si.isLocatorOnly()) {
-            holder.icon.setImageResource(R.drawable.ic_add_to_queue_white_60dp);
+            holder.icon.setImageResource(sagex.miniclient.android.R.drawable.ic_add_to_queue_white_60dp);
         } else {
-            holder.icon.setImageResource(R.drawable.ic_tv_white_60dp);
+            holder.icon.setImageResource(sagex.miniclient.android.R.drawable.ic_tv_white_60dp);
         }
         holder.serverInfo = si;
     }

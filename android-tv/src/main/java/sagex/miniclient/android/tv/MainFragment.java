@@ -36,9 +36,8 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.drawable.GlideDrawable;
-import com.bumptech.glide.request.animation.GlideAnimation;
-import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -183,7 +182,7 @@ public class MainFragment extends BrowseFragment implements OnAddServerListener 
 
     private void setupUIElements() {
         setBadgeDrawable(getActivity().getResources().getDrawable(
-                R.drawable.sage_logo_256));
+                sagex.miniclient.android.R.drawable.sage_logo_256));
 
         setTitle(getString(R.string.browse_title)); // Badge, when set, takes precedent
         // over title
@@ -222,12 +221,17 @@ public class MainFragment extends BrowseFragment implements OnAddServerListener 
                     .load((Integer) image)
                     .centerCrop()
                     .error(mDefaultBackground)
-                    .into(new SimpleTarget<GlideDrawable>(width, height) {
+                    .into(new CustomTarget<Drawable>(width, height) {
                         @Override
-                        public void onResourceReady(GlideDrawable resource,
-                                                    GlideAnimation<? super GlideDrawable>
-                                                            glideAnimation) {
+                        public void onResourceReady(Drawable resource,
+                                                    Transition<? super Drawable> transition) {
                             mBackgroundManager.setDrawable(resource);
+                        }
+
+                        @Override
+                        public void onLoadCleared(Drawable placeholder) {
+                            // Nothing to release: the drawable is handed to
+                            // mBackgroundManager, which owns it from that point.
                         }
                     });
         }

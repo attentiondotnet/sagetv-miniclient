@@ -1,8 +1,19 @@
 apply plugin: 'com.android.application'
-apply plugin: 'com.google.gms.google-services' // Google services Gradle plugin
 
-// Apply the Crashlytics Gradle plugin
-apply plugin: 'com.google.firebase.crashlytics'
+// google-services.json is gitignored and absent from a fresh clone. Both plugins hard-fail
+// without it, so apply them only when it is actually present. Drop the file into android-tv/
+// (or let CI inject it) and Crashlytics/Analytics light up with no further change.
+def googleServicesJson = file("google-services.json")
+if (googleServicesJson.exists())
+{
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+    System.out.println("google-services.json found: Firebase plugins enabled")
+}
+else
+{
+    System.out.println("google-services.json absent: Firebase plugins SKIPPED (expected path: " + googleServicesJson.path + ")")
+}
 
 def computeVersionCode()
 {
@@ -14,24 +25,61 @@ def propFile = file("../keystore.properties")
 
 if (propFile.canRead())
 {
-    signingProps.load(new FileInputStream(propFile))
+    propFile.withInputStream { signingProps.load(it) }
 }
 else
 {
-    System.out.println("Keystore properties file missing. Expceted path:" + propFile.path)
+    System.out.println("keystore.properties not readable. Expected path: " + propFile.path)
 }
 
-android {
-    compileSdkVersion androidCompileSdkVersion
-    buildToolsVersion androidBuildToolsVersion
-
-    android {
-    compileOptions {
-            sourceCompatibility 1.8
-            targetCompatibility 1.8
-        }
+// Resolve signing material from keystore.properties, else from -P command-line properties
+// (-Pkeystore -PstorePass -Palias -PkeyPass, as pipeline/Jenkinsfile passes them).
+// Returns null when nothing usable is configured, which is what lets the debug build fall
+// through to AGP's auto-generated ~/.android/debug.keystore. No exception swallowing:
+// hasProperty() is checked rather than catching MissingPropertyException.
+def resolveSigningMaterial(Project p, Properties props)
+{
+    if (props.containsKey("keyAlias") && props.containsKey("storeFile")
+            && props.containsKey("storePassword") && props.containsKey("keyPassword"))
+    {
+        System.out.println("Signing material: keystore.properties")
+        return [storeFile    : new File(props.getProperty("storeFile")),
+                storePassword: props.getProperty("storePassword"),
+                keyAlias     : props.getProperty("keyAlias"),
+                keyPassword  : props.getProperty("keyPassword")]
     }
 
+    if (p.hasProperty("keystore") && p.hasProperty("storePass")
+            && p.hasProperty("alias") && p.hasProperty("keyPass"))
+    {
+        System.out.println("Signing material: -P command-line properties")
+        return [storeFile    : p.file(p.property("keystore")),
+                storePassword: p.property("storePass"),
+                keyAlias     : p.property("alias"),
+                keyPassword  : p.property("keyPass")]
+    }
+
+    System.out.println("Signing material: none. Release signing unavailable; debug will use the default debug keystore.")
+    return null
+}
+
+def signingMaterial = resolveSigningMaterial(project, signingProps)
+
+android {
+    // Must stay exactly this value: the R class three android-tv files import is
+    // sagex.miniclient.android.tv.R. applicationId is deliberately different.
+    namespace 'sagex.miniclient.android.tv'
+    compileSdk androidCompileSdkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        // AGP 8 defaults this off; the two resValue "app_name" declarations below need it.
+        resValues true
+    }
 
     defaultConfig {
 
@@ -41,67 +89,37 @@ android {
         // versionCode API (2 digits), SCREEN (2 digits), VERSION (3 digits)
         versionCode computeVersionCode()
         versionName "${appVersionName}"
-        ndk.abiFilters 'armeabi-v7a','arm64-v8a','armeabi','x86','x86_64'
+        // 'armeabi' dropped: invalid since NDK r17. x86/x86_64 dropped: Fire TV is ARM,
+        // and the ijkplayer AARs ship no x86_64 anyway.
+        ndk.abiFilters 'armeabi-v7a', 'arm64-v8a'
     }
 
     signingConfigs
     {
-        release
+        // Only create a 'release' config when real signing material exists. Previously both
+        // configs set keyAlias = "client" unconditionally and then swallowed the
+        // MissingPropertyException from project.getProperty("keystore") in an empty catch,
+        // leaving keyAlias set but storeFile null. That destroyed AGP's automatic
+        // ~/.android/debug.keystore fallback and made even a debug APK unbuildable.
+        if (signingMaterial != null)
         {
-            keyAlias = "client"
-
-            if (signingProps!=null && signingProps.containsKey("keyAlias") && signingProps.containsKey("storeFile")
-                    && signingProps.containsKey("storePassword") && signingProps.containsKey("keyPassword"))
+            release
             {
-                keyAlias = signingProps.getProperty("keyAlias")
-                storeFile = new File(signingProps.getProperty("storeFile"))
-                storePassword = signingProps.getProperty("storePassword")
-                keyPassword = signingProps.getProperty("keyPassword")
-
-                System.out.println("signing config setup from properties file")
+                storeFile = signingMaterial.storeFile
+                storePassword = signingMaterial.storePassword
+                keyAlias = signingMaterial.keyAlias
+                keyPassword = signingMaterial.keyPassword
             }
-            else
+
+            // Preserves the existing CI behaviour, where assembleDebug is also run with the
+            // real key. Untouched when no material is supplied, so it falls back to the
+            // auto-generated debug keystore.
+            debug
             {
-                try
-                {
-
-
-                    storeFile = file(project.getProperty("keystore"))
-                    storePassword = project.getProperty("storePass")
-                    keyAlias = project.getProperty("alias")
-                    keyPassword = project.getProperty("keyPass")
-
-                    System.out.println("signing config missing or incorrectly configured.  Using command line params")
-                }
-                catch (Exception ex){}
-            }
-        }
-        debug
-        {
-            keyAlias = "client"
-
-            if (signingProps!=null && signingProps.containsKey("keyAlias") && signingProps.containsKey("storeFile")
-                    && signingProps.containsKey("storePassword") && signingProps.containsKey("keyPassword"))
-            {
-                keyAlias = signingProps.getProperty("keyAlias")
-                storeFile = new File(signingProps.getProperty("storeFile"))
-                storePassword = signingProps.getProperty("storePassword")
-                keyPassword = signingProps.getProperty("keyPassword")
-
-                System.out.println("signing config setup from properties file")
-            }
-            else
-            {
-                try
-                {
-                    storeFile = file(project.getProperty("keystore"))
-                    storePassword = project.getProperty("storePass")
-                    keyAlias = project.getProperty("alias")
-                    keyPassword = project.getProperty("keyPass")
-
-                    System.out.println("signing config missing or incorrectly configured.  Using command line params")
-                }
-                catch (Exception ex){}
+                storeFile = signingMaterial.storeFile
+                storePassword = signingMaterial.storePassword
+                keyAlias = signingMaterial.keyAlias
+                keyPassword = signingMaterial.keyPassword
             }
         }
     }
@@ -112,14 +130,16 @@ android {
         {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (signingConfigs.findByName("release") != null)
+            {
+                signingConfig signingConfigs.release
+            }
             resValue "string", "app_name", "@string/app_name_release"
         }
         debug
         {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
             debuggable true
 
             //Identify the application as debug, and allow it to be installed along side production
@@ -135,11 +155,13 @@ android {
 dependencies {
 
     api project(":android-shared")
-    api fileTree(dir: 'libs', include: ['*.jar'])
     implementation "androidx.recyclerview:recyclerview:1.2.1"
     implementation "androidx.appcompat:appcompat:1.3.1"
     implementation "androidx.leanback:leanback:1.0.0"
-    api "com.github.bumptech.glide:glide:3.8.0"
+    // Bumped out of Phase-1 scope by necessity: Glide 3.8.0 references
+    // android.support.v4.app.Fragment, which only resolved via the now-removed Jetifier.
+    // 5.0.5, not 5.0.10: 5.0.10 declares minCompileSdk=37 (Android 17), which we do not target.
+    api "com.github.bumptech.glide:glide:5.0.5"
 
     // Import the BoM for the Firebase platform
     implementation platform('com.google.firebase:firebase-bom:30.0.0')
@@ -153,5 +175,6 @@ dependencies {
 }
 
 clean {
-    delete '../build', 'android-phone-release.apk', 'android-tv-release.apk'
+    // Scoped to this project. It previously also deleted '../build', i.e. the root build dir.
+    delete 'android-phone-release.apk', 'android-tv-release.apk'
 }

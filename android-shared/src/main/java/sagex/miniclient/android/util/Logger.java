@@ -8,14 +8,68 @@ public class Logger implements ILogger
 {
     private Class cls;
     private org.slf4j.Logger log;
-    //private FirebaseCrashlytics crashlogger;
+
+    /**
+     * Crashlytics is optional. google-services.json is gitignored and absent from a fresh
+     * clone, in which case no default FirebaseApp exists and FirebaseCrashlytics.getInstance()
+     * throws IllegalStateException. Since every method below is on a logging path, an
+     * unguarded call meant the app died on its first log line -- i.e. precisely when
+     * something else had already gone wrong.
+     *
+     * Resolved once and cached. That is safe because firebase-common installs
+     * FirebaseInitProvider, a ContentProvider that runs before Application.onCreate, so by
+     * the time any application code logs, Firebase is either initialised or never will be.
+     * Throwable (not Exception) is caught so that a missing class degrades to a no-op too.
+     */
+    private static volatile FirebaseCrashlytics crashlytics;
+    private static volatile boolean crashlyticsResolved;
+
+    private static FirebaseCrashlytics crashlytics()
+    {
+        if (!crashlyticsResolved)
+        {
+            synchronized (Logger.class)
+            {
+                if (!crashlyticsResolved)
+                {
+                    try
+                    {
+                        crashlytics = FirebaseCrashlytics.getInstance();
+                    }
+                    catch (Throwable t)
+                    {
+                        crashlytics = null;
+                    }
+                    crashlyticsResolved = true;
+                }
+            }
+        }
+
+        return crashlytics;
+    }
+
+    /** True when crash reporting is available; useful for callers that want to branch. */
+    public static boolean isCrashReportingAvailable()
+    {
+        return crashlytics() != null;
+    }
+
+    private static void crashLog(String message)
+    {
+        FirebaseCrashlytics c = crashlytics();
+        if (c != null) c.log(message);
+    }
+
+    private static void crashRecord(Throwable t)
+    {
+        FirebaseCrashlytics c = crashlytics();
+        if (c != null) c.recordException(t);
+    }
 
     public static Logger getLogger(Class cls)
     {
         Logger log = new Logger();
         log.log = LoggerFactory.getLogger(cls);
-
-        //log.crashlogger = FirebaseCrashlytics.getInstance();
 
         return log;
     }
@@ -24,7 +78,6 @@ public class Logger implements ILogger
     {
         Logger log = new Logger();
         log.log = LoggerFactory.getLogger(name);
-        //log.crashlogger = FirebaseCrashlytics.getInstance();
 
         return log;
     }
@@ -44,94 +97,95 @@ public class Logger implements ILogger
     @Override
     public void recordException(Throwable t)
     {
-        FirebaseCrashlytics.getInstance().recordException(t);
-
+        crashRecord(t);
     }
 
     @Override
     public void logError(String message)
     {
-        FirebaseCrashlytics.getInstance().log(message);
+        crashLog(message);
         log.error(message);
     }
 
     @Override
     public void logError(String message, Throwable t)
     {
-        FirebaseCrashlytics.getInstance().log(message);
-        FirebaseCrashlytics.getInstance().recordException(t);
+        crashLog(message);
+        crashRecord(t);
         log.error(message);
     }
 
     @Override
     public void logWarning(String message)
     {
-        FirebaseCrashlytics.getInstance().log(message);
+        crashLog(message);
         log.warn(message);
     }
 
     @Override
     public void logWarning(String message, Throwable t)
     {
-        FirebaseCrashlytics.getInstance().log(message);
-        FirebaseCrashlytics.getInstance().recordException(t);
+        crashLog(message);
+        crashRecord(t);
         log.warn(message, t);
     }
 
     @Override
     public void logDebug(String message)
     {
-        FirebaseCrashlytics.getInstance().log(message);
+        crashLog(message);
         log.debug(message);
     }
 
     @Override
     public void logDebug(String message, Throwable t)
     {
-        FirebaseCrashlytics.getInstance().log(message);
-        FirebaseCrashlytics.getInstance().recordException(t);
+        crashLog(message);
+        crashRecord(t);
         log.debug(message, t);
     }
 
     @Override
     public void logInfo(String message)
     {
-        FirebaseCrashlytics.getInstance().log(message);
+        crashLog(message);
         log.info(message);
     }
 
     @Override
     public void logInfo(String message, Throwable t)
     {
-        FirebaseCrashlytics.getInstance().log(message);
-        FirebaseCrashlytics.getInstance().recordException(t);
+        crashLog(message);
+        crashRecord(t);
         log.info(message, t);
     }
 
     @Override
     public void logTrace(String message)
     {
-        FirebaseCrashlytics.getInstance().log(message);
+        crashLog(message);
         log.trace(message);
     }
 
     @Override
     public void logTrace(String message, Throwable t)
     {
-        FirebaseCrashlytics.getInstance().log(message);
-        FirebaseCrashlytics.getInstance().recordException(t);
+        crashLog(message);
+        crashRecord(t);
         log.trace(message, t);
     }
 
     @Override
     public void setCustomKey(String key, String value)
     {
-        FirebaseCrashlytics.getInstance().setCustomKey(key, value);
+        FirebaseCrashlytics c = crashlytics();
+        if (c != null) c.setCustomKey(key, value);
     }
 
     @Override
     public void setUserID(String userID)
     {
-        FirebaseCrashlytics.getInstance().setUserId(userID);
+        FirebaseCrashlytics c = crashlytics();
+        if (c != null) c.setUserId(userID);
     }
 }
