@@ -1,0 +1,57 @@
+android-tv/src/main/java/sagex/miniclient/android/tv/ServerItemPresenter.java
+  s_33baefffc3d1e5::t_f91f4b2c82dfa9 86,88
+android-tv/src/main/AndroidManifest.xml
+  s_33baefffc3d1e5::t_515106d84b7455 3
+build.gradle
+  s_33baefffc3d1e5::t_870370d00716eb 37-47
+  s_33baefffc3d1e5::t_354c6a486cf8ce 48-50
+  s_33baefffc3d1e5::t_7f7786bdaab53f 63-72
+  s_33baefffc3d1e5::t_5c44d6f43a1525 12-13,16,62
+android-shared/src/main/java/sagex/miniclient/android/AutoConnectDialog.java
+  s_33baefffc3d1e5::t_665c8b54c067fe 41-44
+android-shared/src/main/java/sagex/miniclient/android/MiniclientApplication.java
+  s_33baefffc3d1e5::t_7025c1080e54c5 62-73
+android-tv/build.gradle
+  s_33baefffc3d1e5::t_a4d490084ac3da 178-179
+  s_33baefffc3d1e5::t_9b14d3b46ac3cd 69-72,75-76,79-82,92-94
+  s_33baefffc3d1e5::t_3430016b8c0572 28,32,35-66
+  s_33baefffc3d1e5::t_3df397f64c31bf 161-162
+  s_33baefffc3d1e5::t_a009972248d2f7 3-16
+  s_33baefffc3d1e5::t_f0717478aeb73d 99-104,106,108-111,114-117,119-122,133-136
+  s_33baefffc3d1e5::t_d6b6af43894d4a 163-164
+  s_33baefffc3d1e5::t_c8d1bd630cd91b 67
+android-tv/src/main/java/sagex/miniclient/android/tv/MainFragment.java
+  s_33baefffc3d1e5::t_cbebb6be6ae5df 185
+  s_33baefffc3d1e5::t_8ca01adc9fe381 39-40
+  s_33baefffc3d1e5::t_960a88443b19d4 224,226-227,230-234
+  s_33baefffc3d1e5::t_a0dfc5ec0e55e5 235
+android-shared/src/main/AndroidManifest.xml
+  s_33baefffc3d1e5::t_3a89ce546478b3 23-30
+  s_33baefffc3d1e5::t_d668665e998d5c 3
+android-tv/src/main/java/sagex/miniclient/android/phone/ServersAdapter.java
+  s_33baefffc3d1e5::t_955e9ce6af54b4 80-82
+  s_33baefffc3d1e5::t_c701d63a6081d7 195,197
+android-shared/src/main/java/sagex/miniclient/android/util/Logger.java
+  s_33baefffc3d1e5::t_4756706b12ef4e 12-67,100,106,113-114,121,128-129,136,143-144,151,158-159,166,173-174,181-182,188-189
+  s_33baefffc3d1e5::t_f169166b0e74f4 11
+android-shared/build.gradle
+  s_33baefffc3d1e5::t_c4b4987c1ad723 5-7,10-11,19-20,31
+  s_33baefffc3d1e5::t_ae282adeb04315 47-49
+  s_33baefffc3d1e5::t_d3e2a390310ecb 97-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66f7f35e806e91618a45b634a11b36ef74c8cfe9",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
