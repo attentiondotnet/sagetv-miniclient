@@ -381,6 +381,66 @@ Glide 5.0.10.
 `FrameBuffer` constructor is version-sensitive, and the GDX keep-or-delete question is still
 open. Bumping it belongs with that decision.
 
+## Phase 8 — IJKPlayer DECISION: keep it (2026-11-27)
+
+The rebuilt FFmpeg decoder did **not** make IJKPlayer redundant, and an earlier note in this
+document saying the fallback case had weakened was reasoning about audio only.
+
+`Exo2MediaPlayerImpl` uses a stock `DefaultRenderersFactory` with `setExtensionRendererMode`,
+which discovers the FFmpeg **audio** renderer. The AAR does contain
+`ExperimentalFfmpegVideoRenderer`, but `DefaultRenderersFactory` does not wire it — it is
+experimental and would need manual plumbing. So Media3 + the rebuilt decoder replaced
+IJKPlayer's software *audio* decoding only.
+
+For *video*, IJKPlayer remains the sole software-decoding path, and
+`README_VIDEO_PLAYERS.md` names the failure mode it guards:
+
+> ExoPlayer is Google's actively developed player, but it lacks software decoding, which is
+> problematic if the hardware decoders on devices are defective, which happens more than you
+> would think.
+
+The trade is explicit: IJKPlayer gives software video decode but **no audio passthrough**;
+Media3 gives passthrough but no software video decode. `default_player` lets the user pick.
+Same reasoning as the GDX decision, with a documented failure mode behind it. Cost of
+keeping: ~15 MB and four unrebuildable 2018 AARs.
+
+## Phase 8 — release build path verified (unsigned)
+
+`:android-tv:bundleRelease` and `:android-tv:assembleRelease` both succeed under Gradle 9.9.2
+/ AGP 9.5.3. This path had never been exercised on the new toolchain.
+
+```
+android-tv-release.aab              28.7 MB
+android-tv-release-unsigned.apk     40.5 MB
+```
+
+The bundle is well-formed: `base/{dex,lib,assets,res}`, both `arm64-v8a` and `armeabi-v7a`,
+all native libraries present (`libffmpegJNI`, `libijk*`, `libgdx`). Release identity is
+`jvl.sage.miniclient.android.tv.debug`, label `SageTV Android Client`, minSdk 24,
+targetSdk 36.
+
+### Two blockers before this can be published
+
+1. **No signing material.** `keystore.properties` is absent, so the output is unsigned. The
+   build correctly falls through rather than failing — supply `keystore.properties` with
+   `keyAlias` / `storeFile` / `storePassword` / `keyPassword`, or pass `-Pkeystore -PstorePass
+   -Palias -PkeyPass`, and the release signing config appears automatically.
+
+2. **`versionCode` is unchanged at 2101102, which is already published as 1.14.0.** Play
+   rejects a duplicate versionCode. Note also what the scheme encodes — the comment in
+   `android-tv/build.gradle` reads `versionCode API (2 digits), SCREEN (2 digits), VERSION
+   (3 digits)`, so `2101102` is `21 | 01 | 102`, and that leading `21` is the old minSdk.
+   With minSdk now 24 the next value should presumably be `2401xxx`.
+
+Also worth stating plainly before any upload: **minSdk 21 -> 24 removes the app from
+Android 5.0/5.1/6.0 devices.** Existing users on those will stop receiving updates. The
+README hardware claims still say "Android 4.4 and higher" / "Android 5.0 and higher" and
+have not been corrected.
+
+`minifyEnabled` is `false` in both build types, unchanged from before this work. R8 is
+therefore not shrinking or obfuscating the release build. Enabling it would need keep rules
+for Media3, libgdx and ijkplayer and is a separate piece of work.
+
 ## Gaps — still unverified
 
 - Resume-after-exit, subtitles, audio passthrough to an AVR, 4K HEVC: not tested.
