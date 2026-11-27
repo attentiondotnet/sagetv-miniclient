@@ -62,22 +62,25 @@ dependencies {
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
 
-    // ExoPlayer
-    api "com.google.android.exoplayer:exoplayer-common:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-extractor:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-core:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-ui:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-datasource:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-decoder:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-dash:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-rtsp:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-transformer:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-smoothstreaming:${exoVersion}@aar"
-    api "com.google.android.exoplayer:exoplayer-hls:${exoVersion}@aar"
-    //api "com.google.android.exoplayer:extension-mediasession:${exoVersion}@aar"
+    // AndroidX Media3. Declared without @aar so their POM metadata resolves transitively;
+    // the ExoPlayer 2.x lines used @aar, which suppressed it.
+    api "androidx.media3:media3-common:${media3Version}"
+    api "androidx.media3:media3-extractor:${media3Version}"
+    api "androidx.media3:media3-exoplayer:${media3Version}"
+    api "androidx.media3:media3-ui:${media3Version}"
+    api "androidx.media3:media3-datasource:${media3Version}"
+    api "androidx.media3:media3-decoder:${media3Version}"
+    api "androidx.media3:media3-exoplayer-dash:${media3Version}"
+    api "androidx.media3:media3-exoplayer-rtsp:${media3Version}"
+    // media3-transformer deliberately dropped. The ExoPlayer 2.x build declared
+    // exoplayer-transformer but no source file ever referenced it; under Media3 it also
+    // pulls in media3-effect and media3-muxer, which added ~17 MB to the APK.
+    api "androidx.media3:media3-exoplayer-smoothstreaming:${media3Version}"
+    api "androidx.media3:media3-exoplayer-hls:${media3Version}"
     api 'com.google.guava:guava:31.0-jre' //This appears to be required for Exoplayer
 
-    api(name: "extension-ffmpeg-${exoVersionCustomExt}", ext: 'aar') // yourLib.aar is put in libs folder
+    // Built by exoplayer/buildmedia3ffmpeg.sh; Google does not publish this to Maven.
+    api(name: media3FfmpegAar, ext: 'aar')
 
 
 

@@ -1,5 +1,8 @@
 package sagex.miniclient.android.ui.settings;
 
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
+
 import static android.media.AudioFormat.ENCODING_INVALID;
 
 import android.content.ContentResolver;
@@ -11,12 +14,12 @@ import android.util.Pair;
 
 import androidx.appcompat.app.AlertDialog;
 
-import com.google.android.exoplayer2.ExoPlayerLibraryInfo;
-import com.google.android.exoplayer2.ext.ffmpeg.FfmpegLibrary;
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
-import com.google.android.exoplayer2.util.MimeTypes;
-import com.google.android.exoplayer2.audio.AudioCapabilities;
+import androidx.media3.common.MediaLibraryInfo;
+import androidx.media3.decoder.ffmpeg.FfmpegLibrary;
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
+import androidx.media3.common.MimeTypes;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
 
 import java.util.ArrayList;
 
@@ -24,6 +27,10 @@ import sagex.miniclient.android.R;
 import sagex.miniclient.media.AudioCodec;
 import sagex.miniclient.media.VideoCodec;
 
+// Media3 marks most of the player API surface @UnstableApi. Opting in per file
+// rather than module-wide, so a future Media3 bump still surfaces warnings on the
+// classes that actually touch the unstable surface.
+@OptIn(markerClass = UnstableApi.class)
 public class ExoPlayerSettingsFragment extends PreferenceFragment
 {
     @Override
@@ -45,7 +52,7 @@ public class ExoPlayerSettingsFragment extends PreferenceFragment
         });
 
         final Preference exoversion = findPreference("exoversion");
-        exoversion.setSummary(ExoPlayerLibraryInfo.VERSION);
+        exoversion.setSummary(MediaLibraryInfo.VERSION);
     }
 
     private void showExoPlayerCodecInfo()

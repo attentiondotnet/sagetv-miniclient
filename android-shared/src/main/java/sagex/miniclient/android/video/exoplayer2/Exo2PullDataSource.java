@@ -1,13 +1,16 @@
 package sagex.miniclient.android.video.exoplayer2;
 
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
+
 import android.net.Uri;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.PlaybackException;
-import com.google.android.exoplayer2.upstream.DataSource;
-import com.google.android.exoplayer2.upstream.DataSourceException;
-import com.google.android.exoplayer2.upstream.DataSpec;
-import com.google.android.exoplayer2.upstream.TransferListener;
+import androidx.media3.common.C;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.datasource.DataSource;
+import androidx.media3.datasource.DataSourceException;
+import androidx.media3.datasource.DataSpec;
+import androidx.media3.datasource.TransferListener;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +26,10 @@ import sagex.miniclient.net.BufferedPullDataSource;
 import sagex.miniclient.net.HasClose;
 
 
+// Media3 marks most of the player API surface @UnstableApi. Opting in per file
+// rather than module-wide, so a future Media3 bump still surfaces warnings on the
+// classes that actually touch the unstable surface.
+@OptIn(markerClass = UnstableApi.class)
 public class Exo2PullDataSource implements DataSource, HasClose
 {
     static final Logger log = LoggerFactory.getLogger(Exo2PullDataSource.class);

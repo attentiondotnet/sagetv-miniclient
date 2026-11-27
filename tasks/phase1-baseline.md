@@ -190,6 +190,55 @@ All three are *unattributed*, not *dismissed*: there is no pre-migration baselin
 hardware, because the repo never built here. Treat a change in these counts after Media3 as
 signal.
 
+## Phase 7 result — Media3 1.11.1 diffed against this baseline
+
+Verified on AFTKA (Stick 4K Max), 2026-11-27. PUSH (Live TV, MPEG2-TS + AC3 5.1 eng /
+2.0 spa) and PULL (1 GB MP4, AAC + AVC) with seeks in both. **Zero crashes**, no
+`AbstractMethodError`, `NoSuchMethodError` or `NoClassDefFoundError`.
+
+**Capability handshake — all four strings byte-identical.** This was the highest-consequence
+silent failure in the whole migration and it did not occur:
+
+```
+VIDEO_CODECS        identical
+AUDIO_CODECS        identical  (incl. DTS, DTS-HD, DOLBYTRUEHD)
+PULL_AV_CONTAINERS  identical
+PUSH_AV_CONTAINERS  identical
+```
+
+**PUSH seek contract preserved.** Structurally unchanged; only the ServerMuxTime values
+differ, which is just where the seeks landed:
+
+```
+Flush called on pushMode.  Setting last server time to -1
+After Flush was called Current Playback Position: 0:00     <- still resets to 0
+Last server time is -1, and serverMuxtime > 0.             <- still re-syncs from mux time
+```
+
+So `getMediaTimeMillis() = lastServerTime + position` still holds, i.e. the failure
+`README_VIDEO_PLAYERS.md` warns about did not materialise.
+
+**FFmpeg decoder confirmed live, not merely linked.** `Setting FFmpeg Extension to On` plus
+all 11 `supported by FFmpeg ext` codecs, which requires `FfmpegLibrary.isAvailable()` to be
+true — so the rebuilt `libffmpegJNI.so` loads and its JNI bridge works under Media3. The
+arm64 slice in the APK carries `p_align 0x4000`.
+
+**Non-fatal error counts, before -> after:**
+
+| message | ExoPlayer 2.18.1 | Media3 1.11.1 |
+|---|---|---|
+| `Error render the track, TrackType=1, GroupIndex=257` | 1 | 1 |
+| `Error w/ Media Thread` | 3 | 3 |
+| `Failed to start MiniClient service` | 1 | 0 |
+| `Error w/ event thread` | 0 | **1** |
+
+`Error w/ event thread` is new in this comparison. It occurs only on the teardown path
+during an orderly disconnect, and the `CLOSE` command still returned `[OK]` from the server,
+so the connection closed cleanly. Same class as the existing `Error w/ Media Thread` teardown
+noise, and note `Failed to start MiniClient service` moved the other way — these track
+session flow rather than code. Not demonstrated to be a regression, not demonstrated to be
+benign either. Re-check whether it reproduces.
+
 ## Gaps — still unverified
 
 - Resume-after-exit, subtitles, audio passthrough to an AVR, 4K HEVC: not tested.

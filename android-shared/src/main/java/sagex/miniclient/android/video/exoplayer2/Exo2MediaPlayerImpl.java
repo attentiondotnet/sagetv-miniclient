@@ -1,10 +1,13 @@
 package sagex.miniclient.android.video.exoplayer2;
 
-import com.google.android.exoplayer2.ExoPlayer;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.source.TrackGroup;
-import com.google.android.exoplayer2.trackselection.TrackSelectionOverride;
-import com.google.android.exoplayer2.upstream.DataSource;
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
+
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.datasource.DataSource;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Handler;
@@ -13,22 +16,23 @@ import android.support.v4.media.session.PlaybackStateCompat;
 import android.view.SurfaceView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.DefaultRenderersFactory;
-import com.google.android.exoplayer2.MediaItem;
-import com.google.android.exoplayer2.PlaybackException;
-import com.google.android.exoplayer2.Player;
-import com.google.android.exoplayer2.RendererCapabilities;
-import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.ext.ffmpeg.FfmpegLibrary;
-import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.ProgressiveMediaSource;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.text.Cue;
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
-import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
-import com.google.android.exoplayer2.ui.SubtitleView;
-import com.google.android.exoplayer2.video.VideoSize;
+import androidx.media3.common.C;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.RendererCapabilities;
+import androidx.media3.common.Timeline;
+import androidx.media3.decoder.ffmpeg.FfmpegLibrary;
+import androidx.media3.exoplayer.source.MediaSource;
+import androidx.media3.exoplayer.source.ProgressiveMediaSource;
+import androidx.media3.exoplayer.source.TrackGroupArray;
+import androidx.media3.common.text.Cue;
+import androidx.media3.common.text.CueGroup;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
+import androidx.media3.exoplayer.trackselection.MappingTrackSelector;
+import androidx.media3.ui.SubtitleView;
+import androidx.media3.common.VideoSize;
 
 import java.util.HashSet;
 import java.util.List;
@@ -54,6 +58,10 @@ import android.support.v4.media.session.MediaSessionCompat;
  * Created by seans on 24/09/16.
  */
 
+// Media3 marks most of the player API surface @UnstableApi. Opting in per file
+// rather than module-wide, so a future Media3 bump still surfaces warnings on the
+// classes that actually touch the unstable surface.
+@OptIn(markerClass = UnstableApi.class)
 public class Exo2MediaPlayerImpl extends BaseMediaPlayerImpl<ExoPlayer, DataSource>
 {
     static final Logger log = Logger.getLogger(Exo2MediaPlayerImpl.class);
@@ -725,12 +733,14 @@ public class Exo2MediaPlayerImpl extends BaseMediaPlayerImpl<ExoPlayer, DataSour
 
         player.addListener(new Player.Listener()
         {
+            // Media3 replaced onCues(List<Cue>) with onCues(CueGroup); the cue list is now
+            // reached through CueGroup.cues.
             @Override
-            public void onCues(List<Cue> cues)
+            public void onCues(CueGroup cueGroup)
             {
                 if (showCaptions && subView != null)
 
-                    subView.setCues(cues);
+                    subView.setCues(cueGroup.cues);
             }
         });
 
@@ -739,7 +749,7 @@ public class Exo2MediaPlayerImpl extends BaseMediaPlayerImpl<ExoPlayer, DataSour
         if (!httpls)
         {
 
-            com.google.android.exoplayer2.upstream.DataSource.Factory dataSourceFactory = new DataSource.Factory()
+            androidx.media3.datasource.DataSource.Factory dataSourceFactory = new DataSource.Factory()
             {
                 @Override
                 public DataSource createDataSource()
@@ -856,7 +866,7 @@ public class Exo2MediaPlayerImpl extends BaseMediaPlayerImpl<ExoPlayer, DataSour
                     }
                     else
                     {
-                        if (trackInfo.getTrackSupport(trackType, groupIndex, trackIndex) == RendererCapabilities.FORMAT_HANDLED)
+                        if (trackInfo.getTrackSupport(trackType, groupIndex, trackIndex) == C.FORMAT_HANDLED)
                         {
                             //Clear set new track selection
                             parametersBuilder = trackSelector.buildUponParameters();
@@ -1073,7 +1083,7 @@ public class Exo2MediaPlayerImpl extends BaseMediaPlayerImpl<ExoPlayer, DataSour
                         }
 
 
-                        if (mappedTrackInfo.getTrackSupport(i, j, k) == RendererCapabilities.FORMAT_HANDLED)
+                        if (mappedTrackInfo.getTrackSupport(i, j, k) == C.FORMAT_HANDLED)
                         {
                             //Add debug info
                             log.logDebug("\t\t Format is handled");

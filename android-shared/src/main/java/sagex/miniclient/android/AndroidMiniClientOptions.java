@@ -1,5 +1,8 @@
 package sagex.miniclient.android;
 
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
+
 import static sagex.miniclient.media.Container.*;
 
 import android.app.Application;
@@ -8,9 +11,9 @@ import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.preference.PreferenceManager;
 
-import com.google.android.exoplayer2.audio.AudioCapabilities;
-import com.google.android.exoplayer2.ext.ffmpeg.FfmpegLibrary;
-import com.google.android.exoplayer2.util.MimeTypes;
+import androidx.media3.exoplayer.audio.AudioCapabilities;
+import androidx.media3.decoder.ffmpeg.FfmpegLibrary;
+import androidx.media3.common.MimeTypes;
 import com.squareup.otto.Bus;
 import com.squareup.otto.ThreadEnforcer;
 
@@ -39,6 +42,10 @@ import sagex.miniclient.media.VideoCodec;
 /**
  * Created by seans on 08/11/15.
  */
+// Media3 marks most of the player API surface @UnstableApi. Opting in per file
+// rather than module-wide, so a future Media3 bump still surfaces warnings on the
+// classes that actually touch the unstable surface.
+@OptIn(markerClass = UnstableApi.class)
 public class AndroidMiniClientOptions implements MiniClientOptions {
     private static final Logger log = LoggerFactory.getLogger(AndroidMiniClientOptions.class);
 

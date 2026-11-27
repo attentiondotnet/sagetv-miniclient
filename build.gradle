@@ -29,10 +29,11 @@ allprojects {
 
 
         gdxVersion = "1.9.14"
-        // NOTE: This is for ext we need to build ffmpeg
-        exoVersionCustomExt = '2.18.0'
-        // NOTE: using regular exoplayer for core stuff
-        exoVersion = '2.18.1'
+        // AndroidX Media3, successor to ExoPlayer 2.x.
+        media3Version = '1.11.1'
+        // The FFmpeg audio decoder is not published to Maven by Google, so it is built from
+        // source by exoplayer/buildmedia3ffmpeg.sh and consumed from libs/ via flatDir.
+        media3FfmpegAar = "media3-decoder-ffmpeg-${media3Version}"
         ijkVersionDev = '0.8.8-SNAPSHOT'
         // 24, not 21. Default interface methods are natively supported by ART from API 24,
         // so D8 performs no default-method desugaring at all. Below 24 it must desugar, and
@@ -45,7 +46,8 @@ allprojects {
         // forced whole-program dexing; AGP 8 removed that property and offers no replacement.
         // Every supported target is already >= 24: Fire TV Stick 4K is API 25, 4K Max 28.
         androidMinSdkVersion = 24
-        androidCompileSdkVersion = 35
+        // 36 is forced by Media3 1.11.1, whose AAR metadata declares minCompileSdk=36.
+        androidCompileSdkVersion = 36
         // Held at 30 through Phase 1 so toolchain failures stay separable from
         // targetSdk runtime-behaviour changes. Raised to 36 in Phase 3.
         androidTargetSdkVersion = 30

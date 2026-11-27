@@ -1,9 +1,12 @@
 package sagex.miniclient.android.video.exoplayer2;
 
+import androidx.annotation.OptIn;
+import androidx.media3.common.util.UnstableApi;
 
-import com.google.android.exoplayer2.mediacodec.MediaCodecInfo;
-import com.google.android.exoplayer2.mediacodec.MediaCodecSelector;
-import com.google.android.exoplayer2.mediacodec.MediaCodecUtil;
+
+import androidx.media3.exoplayer.mediacodec.MediaCodecInfo;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +15,10 @@ import sagex.miniclient.util.VerboseLogging;
 
 import java.util.List;
 
+// Media3 marks most of the player API surface @UnstableApi. Opting in per file
+// rather than module-wide, so a future Media3 bump still surfaces warnings on the
+// classes that actually touch the unstable surface.
+@OptIn(markerClass = UnstableApi.class)
 public class CustomMediaCodecSelector implements MediaCodecSelector
 {
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
