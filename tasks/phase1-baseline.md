@@ -275,6 +275,44 @@ already targetSdk 30, so this is not new, and raising to 36 does not make it wor
 will fail on any modern device and neither test device can reveal it. Fixing it means moving
 to `getExternalFilesDir()` or MediaStore.
 
+## Phase 4 result — Gradle 9.9.2 + AGP 9.5.3
+
+Verified on AFTKA, 2026-11-27, same PUSH + PULL script. **0 crashes.**
+
+- capability handshake: all four strings still byte-identical to the ExoPlayer baseline
+- PUSH seek contract: unchanged
+- surface reported to SageTV: `Dimension{720, 1280}` — unchanged
+- error counts identical to the Phase 3 run (`render the track` 1, `Media Thread` 4,
+  `event thread` 1), so AGP 9 introduced nothing new
+- APK 45.8 -> **40.8 MB**, lint 0 errors in both modules, tests 29/29
+
+**The `flatDir` risk did not materialise.** All five locally-built AARs — the four ijkplayer
+ones and `media3-decoder-ffmpeg-1.11.1` — resolve under AGP 9, and every native library is
+packed into the APK. They were additionally converted from multi-string
+`api(name:, ext:)` to single-string `api(":x@aar")` notation, which removes a
+"will fail in Gradle 10" deprecation from the most fragile part of the build.
+
+### Three AGP 9 breakages, for the record
+
+1. **AGP 8.x cannot run on Gradle 9.6+.** It uses
+   `org.gradle.api.problems.internal.InternalProblems`, which Gradle removed, so Gradle and
+   AGP had to be bumped in the same step rather than separately as planned.
+2. **`getDefaultProguardFile('proguard-android.txt')` was removed** (it bundles
+   `-dontoptimize`). Replaced with `proguard-android-optimize.txt`. No runtime effect here
+   because `minifyEnabled` is false in every build type.
+3. **AGP 9 separates api/implementation more strictly on the compile classpath.**
+   `androidx.core` dropped from 1.7.0 to **1.2.0** at compile time, breaking the
+   `WindowInsetsControllerCompat` code added in Phase 3 — which had compiled under AGP 8
+   only because a newer `core` leaked in transitively. Now declared explicitly at 1.7.0,
+   matching what the runtime classpath already resolved, so nothing changed at runtime.
+   This is the same class of latent bug as the appcompat one found in Phase 1.
+
+### Known Gradle 10 work, deliberately deferred
+
+Groovy space-assignment syntax (`namespace 'x'` rather than `namespace = 'x'`) is deprecated
+and will fail in Gradle 10. It is pervasive and purely mechanical, so it belongs in its own
+change rather than inside this one.
+
 ## Gaps — still unverified
 
 - Resume-after-exit, subtitles, audio passthrough to an AVR, 4K HEVC: not tested.

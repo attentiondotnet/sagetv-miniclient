@@ -28,7 +28,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }
     }
 }
@@ -47,6 +47,13 @@ dependencies {
     // Was arriving only transitively via circularprogressview; AutoConnectDialog references
     // appcompat styles directly, so declare it rather than rely on that accident.
     implementation "androidx.appcompat:appcompat:1.1.0"
+    // AppUtil uses WindowCompat.setDecorFitsSystemWindows and WindowInsetsCompat.Type
+    // directly, both added in core 1.5.0. Under AGP 8 this compiled only because a newer
+    // core leaked onto the compile classpath transitively; AGP 9 separates api from
+    // implementation more strictly and the compile classpath fell back to 1.2.0.
+    // 1.7.0 is what the runtime classpath already resolves to, so this aligns the two
+    // without changing anything at runtime.
+    implementation "androidx.core:core:1.7.0"
 
     // gdx
     api("com.badlogicgames.gdx:gdx:$gdxVersion") {
@@ -80,7 +87,7 @@ dependencies {
     api 'com.google.guava:guava:31.0-jre' //This appears to be required for Exoplayer
 
     // Built by exoplayer/buildmedia3ffmpeg.sh; Google does not publish this to Maven.
-    api(name: media3FfmpegAar, ext: 'aar')
+    api(":${media3FfmpegAar}@aar")
 
 
 
@@ -89,13 +96,13 @@ dependencies {
     // then uncomment these.
 
     //implementation files("../libs/ijkplayer-java-${ijkVersionDev}.aar")
-    api(name: "ijkplayer-java-${ijkVersionDev}", ext: "aar")
+    api(":ijkplayer-java-${ijkVersionDev}@aar")
     //implementation files("../libs/ijkplayer-armv7a-${ijkVersionDev}.aar")
-    api(name: "ijkplayer-armv7a-${ijkVersionDev}", ext: "aar")
+    api(":ijkplayer-armv7a-${ijkVersionDev}@aar")
     //implementation files("../libs/ijkplayer-arm64-${ijkVersionDev}.aar")
-    api(name: "ijkplayer-arm64-${ijkVersionDev}", ext: "aar")
+    api(":ijkplayer-arm64-${ijkVersionDev}@aar")
     //implementation files("../libs/ijkplayer-x86-${ijkVersionDev}.aar")
-    api(name: "ijkplayer-x86-${ijkVersionDev}", ext: "aar")
+    api(":ijkplayer-x86-${ijkVersionDev}@aar")
     //implementation 'tv.danmaku.ijk.media:ijkplayer-x86_64:0.8.8'
     // NOTE: ijkplayer-exo deliberately NOT declared. No source file imports it, and its
     // manifest/res inject a colliding `app_name` string resource.

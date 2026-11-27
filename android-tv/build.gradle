@@ -129,7 +129,7 @@ android {
         release
         {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (signingConfigs.findByName("release") != null)
             {
                 signingConfig signingConfigs.release
@@ -139,7 +139,7 @@ android {
         debug
         {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             debuggable true
 
             //Identify the application as debug, and allow it to be installed along side production
