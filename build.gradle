@@ -61,15 +61,5 @@ allprojects {
         }
     }
 
-    configurations.configureEach {
-        resolutionStrategy {
-            // Kotlin 1.8 folded kotlin-stdlib-jdk7/-jdk8 into kotlin-stdlib. Transitive deps
-            // still asking for the 1.6.21 split artifacts collide with the resolved
-            // kotlin-stdlib 1.8.20 and fail checkDebugDuplicateClasses. Aligning the split
-            // artifacts on 1.8.20 turns them into empty shims that just depend on stdlib.
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20'
-        }
-    }
 }
 

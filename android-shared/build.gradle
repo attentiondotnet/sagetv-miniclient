@@ -41,19 +41,18 @@ dependencies {
 
     api project(":core")
 
-    implementation "androidx.preference:preference:1.1.1"
+    implementation "androidx.preference:preference:1.2.1"
     implementation "androidx.legacy:legacy-support-v4:1.0.0"
     implementation "androidx.cardview:cardview:1.0.0"
     // Was arriving only transitively via circularprogressview; AutoConnectDialog references
     // appcompat styles directly, so declare it rather than rely on that accident.
-    implementation "androidx.appcompat:appcompat:1.1.0"
+    implementation "androidx.appcompat:appcompat:1.8.0"
     // AppUtil uses WindowCompat.setDecorFitsSystemWindows and WindowInsetsCompat.Type
     // directly, both added in core 1.5.0. Under AGP 8 this compiled only because a newer
     // core leaked onto the compile classpath transitively; AGP 9 separates api from
     // implementation more strictly and the compile classpath fell back to 1.2.0.
-    // 1.7.0 is what the runtime classpath already resolves to, so this aligns the two
-    // without changing anything at runtime.
-    implementation "androidx.core:core:1.7.0"
+    // 1.18.0 is the newest release compatible with compileSdk 36; 1.19.x requires 37.
+    implementation "androidx.core:core:1.18.0"
 
     // gdx
     api("com.badlogicgames.gdx:gdx:$gdxVersion") {
@@ -62,7 +61,10 @@ dependencies {
     }
 
     api "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
-    implementation 'com.google.firebase:firebase-crashlytics:18.2.10'
+    // Version comes from the Firebase BoM rather than being pinned here; the old
+    // hardcoded 18.2.10 silently diverged from the BoM used by :android-tv.
+    implementation platform('com.google.firebase:firebase-bom:35.2.0')
+    implementation 'com.google.firebase:firebase-crashlytics'
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
@@ -84,7 +86,7 @@ dependencies {
     // pulls in media3-effect and media3-muxer, which added ~17 MB to the APK.
     api "androidx.media3:media3-exoplayer-smoothstreaming:${media3Version}"
     api "androidx.media3:media3-exoplayer-hls:${media3Version}"
-    api 'com.google.guava:guava:31.0-jre' //This appears to be required for Exoplayer
+    api 'com.google.guava:guava:33.8.0-jre' //This appears to be required for Exoplayer
 
     // Built by exoplayer/buildmedia3ffmpeg.sh; Google does not publish this to Maven.
     api(":${media3FfmpegAar}@aar")
@@ -119,11 +121,13 @@ dependencies {
     // ExoPlayer as IMediaPlayer: optional, experimental
     //implementation 'tv.danmaku.ijk.media:ijkplayer-exo:0.8.8'
 
-    // logging
-    api "com.github.tony19:logback-android-core:1.1.1-6"
-    api("com.github.tony19:logback-android-classic:1.1.1-6") {
-        exclude group: 'com.google.android', module: 'android'
-    }
+    // logging. logback-android 2.x consolidated the former -core and -classic artifacts
+    // into one. 3.0.0 still ships ch.qos.logback.classic.android.LogcatAppender,
+    // JoranConfigurator and RollingFileAppender, so assets/logback-*.xml and AppUtil are
+    // unchanged. It binds to either slf4j 1.x (StaticLoggerBinder) or 2.x
+    // (META-INF/services/org.slf4j.spi.SLF4JServiceProvider), so the slf4j 2.0.20 bump in
+    // :core is safe.
+    api "com.github.tony19:logback-android:3.0.0"
 
     api 'com.github.rahatarmanahmed:circularprogressview:2.4.0'
 

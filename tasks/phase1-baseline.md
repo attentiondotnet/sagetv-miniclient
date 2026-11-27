@@ -313,6 +313,45 @@ Groovy space-assignment syntax (`namespace 'x'` rather than `namespace = 'x'`) i
 and will fail in Gradle 10. It is pervasive and purely mechanical, so it belongs in its own
 change rather than inside this one.
 
+## Phase 5 result — AndroidX, logback and Firebase currency
+
+Verified on AFTKA, 2026-11-27, same PUSH + PULL script. **0 crashes.** Handshake still
+byte-identical, PUSH-seek contract unchanged, surface unchanged, and non-fatal error counts
+identical to the Phase 3 and Phase 4 runs.
+
+| | before | after |
+|---|---|---|
+| slf4j-api | 1.7.6 | 2.0.20 |
+| logback-android | `-core` + `-classic` 1.1.1-6 | 3.0.0 (consolidated) |
+| appcompat | 1.1.0 / 1.3.1 | 1.8.0 |
+| leanback | 1.0.0 | 1.2.0 |
+| recyclerview | 1.2.1 | 1.4.0 |
+| preference | 1.1.1 | 1.2.1 |
+| androidx.core | 1.7.0 | 1.18.0 |
+| Firebase BoM | 30.0.0 (2022) | 35.2.0 |
+| firebase-crashlytics | pinned 18.2.10 | 21.1.0, via the BoM |
+| guava | 31.0-jre | 33.8.0-jre |
+
+**The kotlin-stdlib `force` workaround added in Phase 1 is now deleted.** The stale Firebase
+BoM was the source of the `kotlin-stdlib-jdk7/-jdk8:1.6.21` artifacts that collided at dex
+time; bumping it fixed the cause, so the resolution hack is no longer needed. Verified by
+removing it and running a clean rebuild plus an explicit
+`checkDebugDuplicateClasses --rerun-tasks`.
+
+The logback/slf4j bump was the one change here that fails *silently* — a mismatched binding
+degrades to a NOP logger and logging simply stops. logback-android 3.0.0 ships both
+`org/slf4j/impl/StaticLoggerBinder` (1.x) and
+`META-INF/services/org.slf4j.spi.SLF4JServiceProvider` (2.x), so it binds either way. It was
+confirmed on device rather than assumed: the app's own file log kept being written, which is
+also the mechanism all of this verification depends on.
+
+`androidx.core` is capped at **1.18.0** — 1.19.x requires compileSdk 37, the same trap as
+Glide 5.0.10.
+
+**libgdx deliberately left at 1.9.14.** It is renderer code with no test coverage, the
+`FrameBuffer` constructor is version-sensitive, and the GDX keep-or-delete question is still
+open. Bumping it belongs with that decision.
+
 ## Gaps — still unverified
 
 - Resume-after-exit, subtitles, audio passthrough to an AVR, 4K HEVC: not tested.
