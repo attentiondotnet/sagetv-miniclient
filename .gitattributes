@@ -1,0 +1,24 @@
+# Normalise line endings explicitly. Without this, core.autocrlf=true on Windows rewrites
+# shell scripts to CRLF in the working tree, and they then fail under WSL, Docker and CI
+# with "bad interpreter: /bin/bash^M". That bit exoplayer/buildmedia3ffmpeg.sh in practice.
+
+* text=auto
+
+# Must stay LF: these run on Linux (WSL, Docker, CI).
+*.sh      text eol=lf
+gradlew   text eol=lf
+
+# Must stay CRLF: Windows batch.
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Never line-ending-convert binaries. Git's heuristic usually gets this right, but these
+# include hand-built artifacts that are expensive to reproduce, so be explicit.
+*.aar     binary
+*.jar     binary
+*.so      binary
+*.apk     binary
+*.keystore binary
+*.png     binary
+*.jpg     binary
+*.pdn     binary
