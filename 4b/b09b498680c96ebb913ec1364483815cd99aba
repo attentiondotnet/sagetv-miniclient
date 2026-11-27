@@ -1,0 +1,21 @@
+tasks/phase1-baseline.md
+  s_33baefffc3d1e5::t_33968c60ae62b0 137-166
+android-shared/src/main/res/xml/prefs.xml
+  s_33baefffc3d1e5::t_fe134d47c23214 78-81,83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4bb09b498680c96ebb913ec1364483815cd99aba",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
