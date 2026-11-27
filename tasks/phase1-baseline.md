@@ -134,7 +134,36 @@ The seek is the reopen at a new byte offset (~99.7% of a 1 GB file), matching th
 READ/CLOSE protocol in `README_VIDEO_PLAYERS.md`. Full-screen transition to 1920x1080 also
 succeeded. No crash.
 
-## GDX renderer — works, question settled
+## GDX renderer — DECISION: keep it (2026-11-27)
+
+Kept deliberately as a fallback, and libgdx stays pinned at 1.9.14 on the basis that a
+frozen fallback does not need upgrading.
+
+GDX is the pre-2018 renderer; OpenGL replaced it and is what actually runs
+(`use_opengl_ui` defaults to true in `ServerInfoUtil`). The reason the toggle exists at all
+is in CHANGELOG.md:
+
+```
+1.4.0 (2018-12-30)  - sls: new UI renderer
+1.4.1 (2018-12-30)  - sls: fix: Amazon Fire TV and MiBox could not use OpenGL renderer
+                      due to using some invalid GL calls for those devices.
+```
+
+The new renderer shipped broken on **Amazon Fire TV specifically** and was hotfixed the next
+day. That is the exact hardware this project targets, so the fallback guards a failure mode
+with precedent rather than a hypothetical one. By 1.4.3 the author notes the two "share 90%
+same code".
+
+An earlier claim in this document that deleting GDX would halve the player-editing surface
+was **wrong**: the Media3 migration touched neither renderer. They only construct the player
+implementations; all seven changed files were under `video/`.
+
+Fixed alongside this decision: `prefs.xml` declared `use_opengl_ui` with
+`android:defaultValue="false"` while `ServerInfoUtil` reads it with a default of `true`. The
+checkbox therefore displayed unchecked while OpenGL was active, and toggling it on then off
+silently moved the user onto the legacy renderer. The XML default now matches the code.
+
+## GDX renderer — works (earlier probe)
 
 Probed by setting `use_opengl_ui=false` via `run-as` and reconnecting:
 

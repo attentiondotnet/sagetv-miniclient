@@ -75,8 +75,12 @@
             android:summary="@string/summary_auto_connect_delay_preference"
             android:title="@string/title_auto_connect_delay_preference"/>
 
+        <!-- Must match the code default in ServerInfoUtil, which reads this with a default
+             of true. It previously said false, so the checkbox displayed as unchecked while
+             the OpenGL renderer was in fact active, and toggling it on then off silently
+             moved the user onto the legacy GDX renderer. -->
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="use_opengl_ui"
             android:summary="@string/use_opengl_ui_summary"
             android:title="@string/use_opengl_ui_title" />
