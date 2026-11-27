@@ -53,6 +53,7 @@
             android:name="sagex.miniclient.android.phone.ServersActivity"
             android:label="@string/app_name"
             android:launchMode="singleInstance"
+            android:exported="true"
             android:theme="@style/Theme.PhoneTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -68,6 +69,7 @@
             android:label="@string/app_name"
             android:logo="@drawable/banner_v2"
             tools:replace="android:theme"
+            android:exported="true"
             android:theme="@style/Theme.Leanback.SageTV"
             android:screenOrientation="landscape">
             <intent-filter>

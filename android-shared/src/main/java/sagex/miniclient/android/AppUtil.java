@@ -1,5 +1,9 @@
 package sagex.miniclient.android;
 
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -129,46 +133,39 @@ public class AppUtil {
                 .show();
     }
 
+    /*
+     * System-bar handling uses WindowInsetsControllerCompat rather than
+     * View.setSystemUiVisibility(). The SYSTEM_UI_FLAG_* constants were deprecated at API 30
+     * and are an outright no-op from API 35, where edge-to-edge is enforced -- so at
+     * targetSdk 36 the old code would have silently stopped hiding the bars. The compat
+     * shim behaves the same way on the API 28 devices this is tested on.
+     */
+
+    private static WindowInsetsControllerCompat insetsController(Activity act) {
+        return WindowCompat.getInsetsController(act.getWindow(), act.getWindow().getDecorView());
+    }
+
     // This snippet hides the system bars.
     public static void hideSystemUI(Activity act) {
-        // Set the IMMERSIVE flag.
-        // Set the content to appear under the system bars so that the content
-        // doesn't resize when the system bars hide and show.
-        act.getWindow().getDecorView().setSystemUiVisibility(
-                //View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION // hide nav bar
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN // hide status bar
-                        //| View.SYSTEM_UI_FLAG_IMMERSIVE
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        );
+        // Draw behind the bars so content does not resize as they hide and show.
+        WindowCompat.setDecorFitsSystemWindows(act.getWindow(), false);
+        WindowInsetsControllerCompat controller = insetsController(act);
+        controller.hide(WindowInsetsCompat.Type.systemBars());
+        // Equivalent of the old IMMERSIVE_STICKY: a swipe reveals the bars transiently.
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
     }
 
     public static void hideSystemUIOnTV(Activity act) {
         if (!act.getResources().getBoolean(R.bool.istv)) return;
-        // Set the IMMERSIVE flag.
-        // Set the content to appear under the system bars so that the content
-        // doesn't resize when the system bars hide and show.
-        act.getWindow().getDecorView().setSystemUiVisibility(
-                //View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION // hide nav bar
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN // hide status bar
-                        //| View.SYSTEM_UI_FLAG_IMMERSIVE
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        );
+        hideSystemUI(act);
     }
 
     // This snippet shows the system bars. It does this by removing all the flags
     // except for the ones that make the content appear under the system bars.
     public static void showSystemUI(Activity act) {
-        act.getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        WindowCompat.setDecorFitsSystemWindows(act.getWindow(), false);
+        insetsController(act).show(WindowInsetsCompat.Type.systemBars());
     }
 
     public static void initLogging(Context ctx, boolean useSDCARD)

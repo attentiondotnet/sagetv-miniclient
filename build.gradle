@@ -48,9 +48,7 @@ allprojects {
         androidMinSdkVersion = 24
         // 36 is forced by Media3 1.11.1, whose AAR metadata declares minCompileSdk=36.
         androidCompileSdkVersion = 36
-        // Held at 30 through Phase 1 so toolchain failures stay separable from
-        // targetSdk runtime-behaviour changes. Raised to 36 in Phase 3.
-        androidTargetSdkVersion = 30
+        androidTargetSdkVersion = 36
     }
 
     repositories {

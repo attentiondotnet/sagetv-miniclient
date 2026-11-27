@@ -239,6 +239,42 @@ noise, and note `Failed to start MiniClient service` moved the other way — the
 session flow rather than code. Not demonstrated to be a regression, not demonstrated to be
 benign either. Re-check whether it reproduces.
 
+## Phase 3 result — targetSdk 30 -> 36
+
+Verified on AFTKA, 2026-11-27, same PUSH + PULL script. **0 crashes, 0 SecurityExceptions
+from this package.** The only `Permission Denial` lines in logcat belong to Netflix and
+Amazon system apps.
+
+- capability handshake: all four strings still byte-identical to the ExoPlayer baseline
+- PUSH seek contract: unchanged
+- surface reported to SageTV: `Dimension{height=720, width=1280}` — **identical to baseline**,
+  so the system-bar rewrite is behaviourally equivalent, not merely crash-free
+- `GFX_RESOLUTION=1920x1080` — unchanged
+- lint: 0 errors in both modules
+- `android:exported="true"` present on both launcher activities in the final APK, and
+  `cmd package query-activities` confirms the leanback launcher resolves the app
+
+Error counts vs the Media3 run: `Error render the track` 1 -> 1, `Error w/ event thread`
+1 -> 1, `Error w/ Media Thread` 3 -> 4 (tracks media transitions, as before).
+
+### System-bar handling had to be rewritten
+
+`View.setSystemUiVisibility()` and the `SYSTEM_UI_FLAG_*` constants were deprecated at API 30
+and are a **no-op from API 35**, where edge-to-edge is enforced. At targetSdk 36 the old code
+would have silently stopped hiding the status and navigation bars. `AppUtil` now uses
+`WindowCompat` + `WindowInsetsControllerCompat`, which behaves the same on the API 28 devices
+available here. The visual result on an API 35+ device is **unverified** — no such hardware.
+
+### Pre-existing scoped-storage hazard, surfaced but not introduced
+
+`AppUtil.getLogDir()` returns
+`Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` and logback writes to
+that raw path. Scoped storage blocks this at targetSdk 30+ **on API 29+ devices**. It works
+here only because both sticks are API 28, where legacy storage still applies. The app was
+already targetSdk 30, so this is not new, and raising to 36 does not make it worse — but it
+will fail on any modern device and neither test device can reveal it. Fixing it means moving
+to `getExternalFilesDir()` or MediaStore.
+
 ## Gaps — still unverified
 
 - Resume-after-exit, subtitles, audio passthrough to an AVR, 4K HEVC: not tested.
