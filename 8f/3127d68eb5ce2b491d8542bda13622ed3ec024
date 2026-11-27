@@ -1,0 +1,29 @@
+android-tv/build.gradle
+  s_33baefffc3d1e5::t_27b9703d3647be 132,142
+tasks/phase1-baseline.md
+  s_33baefffc3d1e5::t_bff5004220fb65 278-315
+android-shared/build.gradle
+  s_33baefffc3d1e5::t_91abef22feb03a 90,99,101,103,105
+  s_33baefffc3d1e5::t_27b9703d3647be 31
+  s_33baefffc3d1e5::t_ae1eabda19f5e3 50-56
+build.gradle
+  s_33baefffc3d1e5::t_6393e4e11cf918 12
+gradle/wrapper/gradle-wrapper.properties
+  s_33baefffc3d1e5::t_4d821341e0d7bd 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f3127d68eb5ce2b491d8542bda13622ed3ec024",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
