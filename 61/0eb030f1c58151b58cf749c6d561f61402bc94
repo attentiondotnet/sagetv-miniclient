@@ -1,0 +1,49 @@
+android-shared/build.gradle
+  s_33baefffc3d1e5::t_7ef32eac619ffc 65-74,78-79,82-83
+  s_33baefffc3d1e5::t_7bd53776d6de15 75-77
+android-shared/src/main/java/sagex/miniclient/android/video/exoplayer2/CustomMediaCodecSelector.java
+  s_33baefffc3d1e5::t_3a169aa8d523b5 7-9
+  s_33baefffc3d1e5::t_725412413dd067 3-4,6,18-21
+android-shared/src/main/java/sagex/miniclient/android/video/exoplayer2/Exo2PushDataSource.java
+  s_33baefffc3d1e5::t_725412413dd067 3-5,30-33
+  s_33baefffc3d1e5::t_3a169aa8d523b5 8-11
+tasks/phase1-baseline.md
+  s_33baefffc3d1e5::t_619749e34b1ca7 193-241
+android-shared/src/main/java/sagex/miniclient/android/video/ijkplayer/CodecSelector.java
+  s_33baefffc3d1e5::t_c8d7c304830519 129,138,142-143,149,151-162,167,169-172,178-181,185
+build.gradle
+  s_33baefffc3d1e5::t_44b5c0ea4b13a6 49-50
+  s_33baefffc3d1e5::t_9bd42e0109a632 32-36
+android-shared/src/main/java/sagex/miniclient/android/video/exoplayer2/Exo2PullDataSource.java
+  s_33baefffc3d1e5::t_725412413dd067 3-5,29-32
+  s_33baefffc3d1e5::t_3a169aa8d523b5 8-13
+android-shared/src/main/java/sagex/miniclient/android/AndroidMiniClientOptions.java
+  s_33baefffc3d1e5::t_3a169aa8d523b5 14-16
+  s_33baefffc3d1e5::t_725412413dd067 3-5,45-48
+android-shared/src/main/java/sagex/miniclient/android/video/exoplayer2/Exo2MediaPlayerImpl.java
+  s_33baefffc3d1e5::t_3a169aa8d523b5 6-10,19-28,30,32-35,752
+  s_33baefffc3d1e5::t_24cd3cdb6d6470 736-737,739,743
+  s_33baefffc3d1e5::t_561113242d4b84 31
+  s_33baefffc3d1e5::t_606e8768e05196 29,869,1086
+  s_33baefffc3d1e5::t_725412413dd067 3-5,61-64
+android-shared/src/main/java/sagex/miniclient/android/ui/settings/ExoPlayerSettingsFragment.java
+  s_33baefffc3d1e5::t_3a169aa8d523b5 17-22
+  s_33baefffc3d1e5::t_138e7dc7dcbba2 55
+  s_33baefffc3d1e5::t_725412413dd067 3-5,30-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "610eb030f1c58151b58cf749c6d561f61402bc94",
+  "prompts": {},
+  "sessions": {
+    "s_33baefffc3d1e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc02d940-76d7-4e81-b52c-d0929b187a76",
+        "model": "claude-opus-5"
+      },
+      "human_author": "William K <bill@attention.net>"
+    }
+  }
+}
